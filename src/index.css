@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background-color: var(--background, #f9fafb);
+}
+
+.app-container > * {
+  width: 100%;
+}
+
+.sticky-header {
+  @apply sticky top-0 z-10 border-b border-gray-200 bg-gradient-to-b from-gray-200/70 to-transparent backdrop-blur-md;
+}
