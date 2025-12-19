@@ -2,20 +2,10 @@ import React from "react";
 import type { NewsArticle } from '../types/news'
 import { ArrowLeft, Calendar, ExternalLink, User } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom';
+import { formatDate } from '../utils/date';
 
 
 const NewsDetails: React.FC = () => {
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString)
-        return date.toLocaleDateString("uk-UA", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-        })
-    }
-
     const navigate = useNavigate();
     const location = useLocation();
     const article = location.state?.article as NewsArticle | undefined;
@@ -74,7 +64,7 @@ const NewsDetails: React.FC = () => {
                             )}
                             <div className="flex items-center gap-2">
                                 <Calendar className="w-4 h-4" />
-                                <span>{formatDate(article.pubDate)}</span>
+                                <span>{formatDate(article.pubDate, "datetime")}</span>
                             </div>
                         </div>
 

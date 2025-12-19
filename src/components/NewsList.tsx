@@ -6,20 +6,22 @@ import { Newspaper } from "lucide-react";
 interface NewsListProps {
     articles: NewsArticle[];
     isLoading: boolean;
-    error: string | null;
+    isError: boolean;
+    error: Error | null;
     onCardClick: (article: NewsArticle) => void;
 }
 
 const NewsList: React.FC<NewsListProps> = ({
     articles,
     isLoading,
+    isError,
     error,
     onCardClick,
 }) => {
-    if (error) {
+    if (isError) {
         return (
             <div className="bg-destructive/10 border border-destructive text-destructive-foreground px-4 py-3 rounded-lg mb-6">
-                {error}
+                {error?.message || "Failed to load news"}
             </div>
         );
     }
@@ -55,9 +57,9 @@ const NewsList: React.FC<NewsListProps> = ({
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles.map((article, index) => (
+            {articles.map((article) => (
                 <NewsCard
-                    key={`${article.article_id}-${index}`}
+                    key={article.article_id}
                     article={article}
                     onClick={() => onCardClick(article)}
                 />

@@ -1,71 +1,34 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import type { NewsArticle } from "../types/news";
 import { Globe, Newspaper } from "lucide-react";
 import CategoryFilter from "../components/CategoryFilter";
-import { getNewsApi, searchNewsApi } from "../api/newsApi";
 import { useNavigate } from 'react-router-dom';
 import NewsList from '../components/NewsList';
 import SearchBar from '../components/SearchBar';
+import { useDebounce } from '../hooks/useDebounce';
+import { useNewsQuery } from '../hooks/useNewsQuery';
 
 const Home: React.FC = () => {
     const navigate = useNavigate();
 
-    const [filteredArticles, setFilteredArticles] = useState<NewsArticle[]>([]);
-    const [selectedCategory, setSelectedCategory] = useState<string>("world");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState<string>("");
+    const [searchQuery, setSearchQuery] = useState<string>("");
 
-    const currentCategoryRef = useRef(selectedCategory);
+    const debouncedSearchQuery = useDebounce(searchQuery, 500);
 
-    const loadNews = useCallback(async (category: string) => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const data = await getNewsApi("us", category, 9);
-            setFilteredArticles(data || []);
-            currentCategoryRef.current = category;
-        } catch {
-            setError("Failed to load news");
-            setFilteredArticles([]);
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+    const { data, isLoading, isError, error } = useNewsQuery({
+        selectedCategory,
+        searchQuery: debouncedSearchQuery,
+    });
 
-    useEffect(() => {
-        loadNews(selectedCategory);
-    }, [selectedCategory]);
-
-    useEffect(() => {
-        if (!searchQuery.trim()) {
-            if (currentCategoryRef.current !== selectedCategory) {
-                loadNews(selectedCategory);
-            }
-            return;
-        }
-
-        setIsLoading(true);
-        setError(null);
-
-        const timeoutId = setTimeout(async () => {
-            try {
-                const data = await searchNewsApi(searchQuery, selectedCategory, 9);
-                setFilteredArticles(data || []);
-            } catch {
-                setError("Failed to search news");
-                setFilteredArticles([]);
-            } finally {
-                setIsLoading(false);
-            }
-        }, 500);
-
-        return () => clearTimeout(timeoutId);
-    }, [searchQuery, selectedCategory]);
-
-    const handleCardClick = (article: NewsArticle) => {
-        navigate(`/news/${encodeURIComponent(article.article_id)}`, { state: { article } });
-    };
+    const handleCardClick = useCallback(
+        (article: NewsArticle) => {
+            navigate(`/news/${encodeURIComponent(article.article_id)}`, {
+                state: { article },
+            });
+        },
+        [navigate]
+    );
 
     return (
         <div className="min-h-screen bg-background">
@@ -98,9 +61,10 @@ const Home: React.FC = () => {
 
             <main className="container mx-auto px-4 py-8">
                 <NewsList
-                    articles={filteredArticles}
+                    articles={data || []}
                     isLoading={isLoading}
-                    error={error}
+                    isError={isError}
+                    error={error as Error | null}
                     onCardClick={handleCardClick}
                 />
             </main>

@@ -1,6 +1,7 @@
 import { type FC } from 'react'
 import type { NewsArticle } from '../types/news'
 import { Calendar, ExternalLink } from 'lucide-react'
+import { formatDate } from '../utils/date'
 
 interface NewsCardProps {
     article: NewsArticle
@@ -8,15 +9,6 @@ interface NewsCardProps {
 }
 
 const NewsCard:FC<NewsCardProps> = ({ article, onClick }) => {
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString)
-        return date.toLocaleDateString("uk-UA", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        })
-    }
-
     return (
         <article
             onClick={onClick}
