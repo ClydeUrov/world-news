@@ -1,16 +1,19 @@
 import axios from "axios";
 import type { NewsArticle } from "../types/news";
+import { NewsApiResponseSchema } from '../schemas/news.schema';
 
 interface FetchNewsParams {
     query?: string;
     category?: string;
     pageSize?: number;
+    signal?: AbortSignal;
 }
 
 export const fetchNews = async ({
     query,
     category,
     pageSize = 9,
+    signal,
 }: FetchNewsParams): Promise<NewsArticle[]> => {
     try {
         const params: Record<string, string | number> = {
@@ -24,9 +27,17 @@ export const fetchNews = async ({
 
         const response = await axios.get("https://newsdata.io/api/1/latest", {
             params,
+            signal,
         });
 
-        return response.data.results || [];
+        const parsed = NewsApiResponseSchema.safeParse(response.data);
+
+        if (!parsed.success) {
+            console.error("API validation error:", parsed.error);
+            throw new Error("Invalid API response structure");
+        }
+
+        return response.data.results;
     } catch (error) {
         console.error("News API error:", error);
         throw error;

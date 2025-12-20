@@ -13,16 +13,17 @@ export function useNewsQuery({
 }: UseNewsQueryParams) {
     return useQuery<NewsArticle[]>({
         queryKey: ["news", searchQuery.trim(), selectedCategory],
-        queryFn: () =>
+        queryFn: ({ signal }) =>
             fetchNews({
                 query: searchQuery.trim(),
                 category: selectedCategory || undefined,
                 pageSize: 9,
+                signal,
             }),
 
         staleTime: 1000 * 60,
         retry: 1,
         refetchOnWindowFocus: false,
-        placeholderData: (previousData) => previousData,
+        placeholderData: (prev) => prev,
     });
 }
